@@ -7,6 +7,8 @@
 ![CI](https://github.com/eliezer-tavares/clarifica-ai/actions/workflows/ci.yml/badge.svg)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24268882.svg)](https://doi.org/10.5281/zenodo.24268882)
 
+- **DOI da versão 2.1.0:** [10.5281/zenodo.25552434](https://doi.org/10.5281/zenodo.25552434) — o badge acima usa o DOI de conceito, que aponta sempre para a versão mais recente
+
 **Links rápidos:**
 
 - **Repositório:** <https://github.com/eliezer-tavares/clarifica-ai>
