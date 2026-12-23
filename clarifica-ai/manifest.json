@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Clarifica.ai",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "default_locale": "pt_BR",
   "description": "Acessibilidade universal com Edge AI: perguntas e respostas, resumos em português, descrição de imagens, legendas ao vivo, transcrição, OCR, tradução e auditoria WCAG, 100% offline.",
   "author": { "email": "contact@eliezertavaresdeoliveira.com" },

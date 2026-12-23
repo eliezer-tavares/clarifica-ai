@@ -259,7 +259,14 @@ class FakeWorker {
       // Mesma sequência REAL do worker (v2.0.0): status antes da resposta —
       // a resposta é EXTRATIVA (trecho do contexto enviado).
       setTimeout(() => this.onmessage && this.onmessage({ data: { type: 'status', message: 'Procurando a resposta na página...' } }), 5);
-      setTimeout(() => this.onmessage && this.onmessage({ data: { type: 'qa-answer', answer: 'RESPOSTA-TESTE', score: 0.95 } }), 15);
+      // v2.1.0: com opcoes.idioma = 'pt' o worker real traduz o trecho pelo
+      // opus-mt e devolve também o original (answerOriginal/translated).
+      const qaPt = msg.opcoes && msg.opcoes.idioma === 'pt';
+      setTimeout(() => this.onmessage && this.onmessage({
+        data: qaPt
+          ? { type: 'qa-answer', answer: 'RESPOSTA-TRADUZIDA', answerOriginal: 'RESPOSTA-TESTE', translated: true, score: 0.95 }
+          : { type: 'qa-answer', answer: 'RESPOSTA-TESTE', score: 0.95 }
+      }), 15);
     } else if (msg.type === 'ocr-image') {
       setTimeout(() => this.onmessage && this.onmessage({ data: { type: 'ocr-text', text: 'OCR-' + msg.data, imageUrl: msg.data } }), 5);
     } else if (msg.type === 'translate-text') {

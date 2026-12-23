@@ -45,7 +45,7 @@ abstract: >-
   servers, no telemetry, no third-party runtime dependencies.
 
   Designed and tested around screen reader users (NVDA, JAWS)
-  with 199 unit tests including real model inference and 25
+  with 204 unit tests including real model inference and 25
   end-to-end tests in real Chromium (23 in the standard suite
   plus 2 opt-in tests with real AI).
 
@@ -71,6 +71,6 @@ repository-code: "https://github.com/eliezer-tavares/clarifica-ai"
 
 url: "https://github.com/eliezer-tavares/clarifica-ai"
 
-version: "2.0.0"
+version: "2.1.0"
 
-date-released: "2026-11-15"
+date-released: "2026-12-23"

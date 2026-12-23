@@ -8,8 +8,8 @@ Security and privacy are the core of the project: all AI runs locally on the use
 
 | Version | Supported |
 |---------|-----------|
-| 2.0.x | ✅ Yes |
-| 1.x | ❌ No — upgrade to 2.0.0 |
+| 2.1.x | ✅ Yes |
+| 1.x | ❌ No — upgrade to 2.1.0 |
 
 ## How to report a vulnerability
 

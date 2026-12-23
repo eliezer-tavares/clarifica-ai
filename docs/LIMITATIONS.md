@@ -1,15 +1,16 @@
 # ⚠️ Known limitations and complementary resources — Clarifica.ai
 
-> Companion to [`README_EN.md`](../README_EN.md): the complete, honest list of the product's declared limitations and the recommended complementary tools. Documentation state: v2.0.0.
+> Companion to [`README_EN.md`](../README_EN.md): the complete, honest list of the product's declared limitations and the recommended complementary tools. Documentation state: v2.1.0.
 
 ## Known limitations
 
-- The **question answering** model is distilbert-squad (trained on English): pages in **English** get the best answers; on Portuguese pages the extracted passages are less reliable (a model limitation, declared in the interface and in the release notes).
+- The **question answering** model is distilbert-squad (trained on English): pages in **English** get the best answers; on Portuguese pages the extracted passages are less reliable (a model limitation). Since v2.1.0 the answer can come out **translated into Portuguese** (already-pinned opus-mt, with the original excerpt visible), but **extraction** is still the English model's — English questions and pages still get the best excerpts, and the question is not translated (there is no PT→EN model in the extension).
 - **Plain Portuguese** is model-assisted (generation with simplicity parameters + neural translation) and **does not replace human review**.
 - The **summarization and image description models generate English text**; with the selector set to "Portuguese", the model-to-model translation is automatic and approximate (the OCR reproduces the text in the image).
 - The one-shot transcription processes the **first** `<video>`/`<audio>` on the page with an http(s) source and up to **120 seconds** of audio — CORS-protected media (e.g., streaming platforms) gets a clear message and is not transcribed.
 - **Live captions:** they are **near real-time** (typical 5–15 s delay); seeking in the video can desync the track — the chip/overlay keep showing the current speech; the **English translation quality** of the tiny model is approximate; **DRM platforms** (Netflix, Prime Video) produce silence in the capture — a limitation of Chrome itself; in some configurations capture may affect the tab's audio.
 - **Firefox:** every feature works, **except live captions** — tab capture (`chrome.tabCapture`) and the offscreen document do not exist on Firefox; the corresponding controls are hidden with a clear message (see [`FIREFOX.md`](FIREFOX.md)).
+- The **daltonization matrices** (v2.1.0) were validated mathematically (separation of confused colors under simulation and neutral preservation, in automated tests), **with no clinical validation and no testing with color-blind users in this delivery** — that feedback is the roadmap's next step and may tune the coefficients.
 - The **WCAG audit panel** is STATIC detection (DOM state reading): it covers 7 objective criteria and does not replace screen reader testing nor a complete human evaluation (WCAG has ~87 success criteria).
 - The OCR reads **printed text** (not handwriting) and works best on images with few lines; whole pages are not converted — only images without `alt`.
 - Read aloud depends on the **voices installed on the system**; without a compatible voice, the browser uses the default voice.

@@ -116,7 +116,7 @@ test('sincronizacao: aplicarEstadoNaPagina aplica filtro com intensidade e anunc
     const resultado = aplicar({ filtro: 'protanopia', intensidade: 50, perfil: null });
     assert.equal(resultado.success, true);
     assert.match(window.document.documentElement.style.filter, /feColorMatrix/, 'filtro aplicado');
-    assert.match(window.document.documentElement.style.filter, /0\.783/, 'interpolação de 50% (mesma matemática do popup)');
+    assert.match(window.document.documentElement.style.filter, /0\.825/, 'interpolação de 50% (mesma matemática do popup)');
   });
 });
 
