@@ -108,6 +108,30 @@ test('QA REAL (v2.0.0): worker carrega distilbert-squad e EXTRAÍ a resposta do 
   assert.ok(TEXTO_RESUMO_2.includes(texto), 'a resposta é um trecho do próprio contexto (sem alucinação)');
 });
 
+test('QA REAL em PORTUGUÊS (v2.1.0): trecho extraído é traduzido pelo opus-mt e o original volta junto', async () => {
+  const { mensagens } = await workerReal();
+  await self.onmessage({
+    data: {
+      type: 'question-answering',
+      data: { pergunta: 'What moves inference from data centers to the user device?', contexto: TEXTO_RESUMO_2 },
+      opcoes: { idioma: 'pt' }
+    }
+  });
+  assert.ok(mensagens.some((m) => m.type === 'status' && /Traduzindo a resposta para português/.test(m.message)),
+    'anuncia a tradução da resposta');
+  const resposta = mensagens.find((m) => m.type === 'qa-answer');
+  assert.ok(resposta, 'responde com type=qa-answer');
+  assert.equal(resposta.translated, true, 'resposta marcada como traduzida');
+  const original = String(resposta.answerOriginal || '').trim();
+  assert.ok(original.length > 3 && TEXTO_RESUMO_2.includes(original),
+    'trecho original é extrativo (contido no contexto): ' + original);
+  const texto = String(resposta.answer || '').trim();
+  assert.ok(texto.length > 3, 'resposta em português substantiva: ' + texto);
+  assert.notEqual(texto.toLowerCase(), original.toLowerCase(), 'a saída não permaneceu no idioma original');
+  assert.match(texto.toLowerCase(), /(de|da|do|que|com|para|usuário|dispositivo|inteligência|artificial)/,
+    'vocabulário de português reconhecido na resposta traduzida: ' + texto);
+});
+
 test('QA REAL: entrada inválida (sem pergunta) responde com código erro-qa, sem lançar', async () => {
   const { mensagens } = await workerReal();
   await self.onmessage({ data: { type: 'question-answering', data: { pergunta: '', contexto: 'qualquer coisa' } } });

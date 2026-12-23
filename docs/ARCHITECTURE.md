@@ -1,6 +1,6 @@
 # 🏗️ Architecture and engineering notes — Clarifica.ai
 
-> Companion to [`README_EN.md`](../README_EN.md): the full repository structure, the technical flow and the engineering notes accumulated across versions. Documentation state: v2.0.0.
+> Companion to [`README_EN.md`](../README_EN.md): the full repository structure, the technical flow and the engineering notes accumulated across versions. Documentation state: v2.1.0.
 
 ## Repository structure
 
@@ -17,6 +17,8 @@
 ├── CITATION.cff           # Citation metadata (Citation File Format 1.2.0)
 ├── VERSOES.md             # Detailed project version history (pt-BR)
 ├── VERSIONS.md            # English mirror of VERSOES.md
+├── CHANGELOG.md           # Summary changelog by version (pt-BR)
+├── CHANGELOG_EN.md        # English mirror of CHANGELOG.md
 ├── docs/                  # Detailed documentation
 │   ├── FUNCIONALIDADES.md   # Complete feature table + usage guide (pt-BR)
 │   ├── FEATURES.md          # English mirror of FUNCIONALIDADES.md
@@ -28,7 +30,8 @@
 │   ├── TESTING.md           # English mirror of TESTES.md
 │   ├── CHROME_WEB_STORE.md  # Step-by-step Chrome Web Store publishing guide
 │   ├── PRIVACY_POLICY.md    # Privacy policy (pt-BR/en) required by the store
-│   └── FIREFOX.md           # Differences, limitations and testing on Firefox
+│   ├── FIREFOX.md           # Differences, limitations and testing on Firefox
+│   └── adr/                 # Architecture decisions (bilingual ADRs, since v2.1.0)
 └── clarifica-ai/          # Folder loaded in Chrome ("Load unpacked")
     ├── manifest.json      # Manifest V3: shortcuts, minimal permissions (incl. tabCapture/offscreen), CSP, icon, default_locale, Chrome 116+
     ├── manifest.firefox.json  # MV2 mirror manifest (v2.0.0): event page, Firefox 115+, without tabCapture/offscreen
@@ -36,7 +39,7 @@
     ├── offscreen/         # Offscreen document (v1.4.0): tab capture, continuous windows, Whisper worker, WebVTT assembly
     │   ├── offscreen.html
     │   └── offscreen.js
-    ├── _locales/          # pt-BR/en interface messages (pt_BR is the default; 127 keys in parity)
+    ├── _locales/          # pt-BR/en interface messages (pt_BR is the default; 129 keys in parity)
     │   ├── pt_BR/messages.json
     │   └── en/messages.json
     ├── popup/
@@ -90,3 +93,6 @@ Adjustments applied over the original specification, identified during test batt
 - **v2.0.0 — WCAG audit panel with pure judgment:** the COLLECTION of flat descriptors (images, videos, controls, links, iframes, headings, lang) lives in the injected function; the JUDGMENT lives in the pure `auditarAcessibilidade` function (7 criteria) — the same contract as the captions, with a marked inline copy and test-guaranteed parity. The non-modal dialog (`aria-modal="false"`) focuses the close button on open (WCAG 2.4.3), closes with Esc, and the MutationObserver re-runs the audit with a 1.2 s debounce — ignoring the panel's own mutations to avoid an observation loop.
 - **v2.0.0 — Synchronization with a single source:** the state (filter, intensity, profile, sync option) lives in `chrome.storage` — the service worker RE-READS the storage on every application (the popup does not duplicate state, it only requests propagation). The canonical copies of the FILTER and PROFILE logics in the service worker are kept identical to the popup's by a parity test (the same discipline as the captions), and cleanup reuses the SAME `executarAcao('reset-all')` as the shortcut — `Ctrl+Shift+X` now also clears the synchronized tabs.
 - **v2.0.0 — Honest Firefox support:** `manifest.firefox.json` (MV2, event page, gecko id, Firefox 115+) without tabCapture/offscreen (the APIs do not exist on Firefox); the popup detects Firefox via `navigator.userAgent` and hides the live-captions controls with a flow guard — the user receives the limitation in the interface language instead of a generic error. Differences and testing documented in [`docs/FIREFOX.md`](FIREFOX.md).
+- **v2.1.0 — Compensatory daltonization as a linear matrix (ADR 0001):** the simulation matrices were replaced by matrices that shift the confused axis onto the preserved axis and onto luminance (protanopia/deuteranopia: `B' = B + k·(R−G)`; tritanopia: `R' = R + 0.45·(B−G)`), keeping RGB rows summing to 1 (exact neutrals), alpha untouched and intensity interpolation — all inside the same GPU `feColorMatrix`, with no per-pixel processing. Red/green separation in blue and luminance is a test assertion (`css-filters.test.js`), and the popup/background copies remain in proven parity. Clinical validation / testing with color-blind users stays on the roadmap, declared as a limit.
+- **v2.1.0 — Portuguese QA through the existing chain (ADR 0002):** `opcoes.idioma` now also crosses the question flow (popup → page → worker); the worker translates the extracted excerpt with the already-pinned opus-mt and returns `answer` + `answerOriginal` + `translated` — the popup shows Portuguese first and the labeled original. A translation failure degrades to the original excerpt (`translated: false`), never to a question error. No new model: the registry stays at v4.
+- **v2.1.0 — Opaque WCAG panel with AAA contrast (ADR 0003):** fully opaque `#020617` background (the `rgba(...,0.94)` leaked the underlying page) and texts with ratio ≥ 7:1; the test opens the real panel in jsdom, reads the applied styles and computes the ratios with the official formula — a contrast regression breaks the suite.

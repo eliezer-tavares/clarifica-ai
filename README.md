@@ -2,7 +2,7 @@
 
 > Acessibilidade universal com Inteligência Artificial local: **perguntas e respostas sobre a página**, resumos em **português**, descrição de imagens, **legendas CC ao vivo**, transcrição de áudio, OCR, tradução EN→PT, leitura em voz alta, Modo Leitura Essencial, filtros para daltonismo, perfis neurodivergentes sincronizados (TEA, TDAH, Dislexia) e **painel de auditoria WCAG em tempo real** — direto no navegador, 100% offline.
 
-**Licença:** Apache-2.0 · **Versão:** 2.0.0 (versão final) · **Manifest:** V3 (Chrome/Chromium) + MV2 (Firefox) · **Navegadores:** Chrome 116+, Edge, Brave e outros Chromium · Firefox 115+ (sem legendas ao vivo) · **IA:** Edge AI (local), sem envio de dados
+**Licença:** Apache-2.0 · **Versão:** 2.1.0 · **Manifest:** V3 (Chrome/Chromium) + MV2 (Firefox) · **Navegadores:** Chrome 116+, Edge, Brave e outros Chromium · Firefox 115+ (sem legendas ao vivo) · **IA:** Edge AI (local), sem envio de dados
 
 ![CI](https://github.com/eliezer-tavares/clarifica-ai/actions/workflows/ci.yml/badge.svg)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24268882.svg)](https://doi.org/10.5281/zenodo.24268882)
@@ -16,6 +16,7 @@
 - **Testes:** relatório consolidado em [`clarifica-ai/tests/TEST_REPORT.md`](clarifica-ai/tests/TEST_REPORT.md) (pt-BR) e [`clarifica-ai/tests/TEST_REPORT_EN.md`](clarifica-ai/tests/TEST_REPORT_EN.md) (English)
 - **Contribuição e segurança:** [`CONTRIBUTING.md`](CONTRIBUTING.md) (ambiente, convenções e processo de PRs) · [`SECURITY.md`](SECURITY.md) (canal privado para vulnerabilidades) · [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) (conduta da comunidade)
 - **ORCID:** [0009-0007-2577-8635](https://orcid.org/0009-0007-2577-8635)
+- **Decisões de arquitetura (ADRs):** [`docs/adr/`](docs/adr/README.md) (bilíngue)
 - **Documentação detalhada:** [funcionalidades e uso](docs/FUNCIONALIDADES.md) · [arquitetura e notas de engenharia](docs/ARQUITETURA.md) · [limitações e recursos complementares](docs/LIMITACOES.md) · [suíte de testes](docs/TESTES.md) · [versões e histórico](VERSOES.md) · [registry de modelos](clarifica-ai/VERSOES_MODELOS.md) · [Firefox](docs/FIREFOX.md) · [Chrome Web Store](docs/CHROME_WEB_STORE.md) · [política de privacidade](docs/PRIVACY_POLICY.md)
 
 ---
@@ -29,7 +30,7 @@ O Clarifica.ai é uma extensão de navegador que transforma qualquer página web
 - 📖 **Modo Leitura Essencial** — silencia navegação, rodapés e propagandas e move o foco ao conteúdo principal (`Ctrl+Shift+L`).
 - ✨ **Resumo com IA** — DistilBART quantizado em Web Worker dedicado (`Ctrl+Shift+R`).
 - 🖼️ **Descrição de imagens** — ViT-GPT2 gera `alt`/`aria-label` para imagens sem descrição (`Ctrl+Shift+A`).
-- ❓ **Perguntas e respostas (QA extrativo)** — a resposta é sempre um trecho do próprio texto da página: sem alucinação por construção (distilbert-squad).
+- ❓ **Perguntas e respostas (QA extrativo)** — a resposta é sempre um trecho do próprio texto da página: sem alucinação por construção (distilbert-squad). Com o idioma de saída em português, o trecho é traduzido pelo opus-mt já fixado e o original fica visível para conferência (v2.1.0).
 - 🇧🇷 **Saída em português + Português Claro** — cadeia modelo→modelo no mesmo worker; frases curtas e ordem direta via parâmetros de geração.
 - 💬 **Legendas CC ao vivo** — captura do áudio da aba + Whisper local em janelas contínuas de 7 s; `<track>` WebVTT com fallback de sobreposição; sem teto de duração.
 - 🌍 **Bilinguismo das legendas** — idioma original ou inglês (`task: translate` do Whisper — zero modelos novos).
@@ -37,9 +38,9 @@ O Clarifica.ai é uma extensão de navegador que transforma qualquer página web
 - 📄 **OCR nas imagens** — TrOCR-small aplica o texto impresso como `alt`/`aria-label` (WCAG 1.4.5).
 - 🌍 **Tradução EN→PT de trechos** — opus-mt com destino fixado por `>>pt<<` (até 1.500 caracteres).
 - 🔊 **Leitura em voz alta** — Web Speech API com as vozes do sistema (sem modelo, sem download).
-- 🔴🟢🔵 **Filtros para daltonismo** — protanopia, deuteranopia e tritanopia com intensidade interpolada de 0 a 100% (WCAG 1.4.1).
+- 🔴🟢🔵 **Filtros para daltonismo** — daltonização compensatória plena (v2.1.0): protanopia, deuteranopia e tritanopia remapeiam as cores confundidas para os eixos preservados (azul, amarelo, vermelho e luminância), com intensidade interpolada de 0 a 100% (WCAG 1.4.1).
 - 🧩 **Perfis neurodivergentes** — TEA (menos estímulos), TDAH (holofote e blocos de leitura) e Dislexia (espaçamento e régua), exclusivos, persistidos e sincronizados entre abas.
-- 🧪 **Painel de auditoria WCAG em tempo real** — 7 critérios com contagens e dicas de correção; dialog acessível que fecha com `Esc` e se atualiza com a página.
+- 🧪 **Painel de auditoria WCAG em tempo real** — 7 critérios com contagens e dicas de correção; dialog acessível, opaco e com contraste AAA (v2.1.0), que fecha com `Esc` e se atualiza com a página.
 - 🔍 **Verificador WCAG 1.2.2** — inventaria os vídeos sem legenda e gera as legendas ali mesmo.
 - 🔄 **Sincronização** — filtro e perfil reaplicados a cada navegação e propagados às abas já abertas (teto de 20).
 - ♻️ **Restaurar página** — `Ctrl+Shift+X` desliga tudo e devolve a página ao estado original.
@@ -49,7 +50,7 @@ O que acontece em cada recurso, como acionar pelo popup e o que você ganha na p
 ## ⚙️ Requisitos
 
 - Navegador baseado em Chromium, versão **116 ou superior** (Chrome, Edge, Brave, Opera) — a v1.4.0 subiu o mínimo de 102 para 116 porque o `chrome.tabCapture.getMediaStreamId` no service worker exige Chrome 116+ (o documento offscreen existe desde o 109). **Firefox 115+** é suportado via Manifest V2 (`manifest.firefox.json`) com todas as funções, exceto as legendas ao vivo (a captura de aba não existe no Firefox — limitação declarada).
-- Cerca de **865 MB** de espaço livre para os modelos de IA, baixados uma única vez na primeira execução de cada recurso (~300 MB para resumo, ~250 MB para visão, ~115 MB para tradução, ~70 MB para perguntas e respostas, ~60 MB para OCR, ~45 MB para transcrição/legendas — a leitura em voz alta usa as vozes do sistema e não baixa nada). **A v2.0.0 adiciona apenas o modelo de QA (~70 MB)**: a saída em português NÃO adiciona modelo (cadeia modelo→modelo com o opus-mt já fixado).
+- Cerca de **865 MB** de espaço livre para os modelos de IA, baixados uma única vez na primeira execução de cada recurso (~300 MB para resumo, ~250 MB para visão, ~115 MB para tradução, ~70 MB para perguntas e respostas, ~60 MB para OCR, ~45 MB para transcrição/legendas — a leitura em voz alta usa as vozes do sistema e não baixa nada). **A v2.1.0 não adiciona modelo nenhum**: daltonização compensatória, QA em português (cadeia modelo→modelo com o opus-mt já fixado) e contraste do painel são só código.
 - Conexão com a internet **apenas** no primeiro uso de cada modelo; depois, tudo funciona 100% offline.
 
 ## 📥 Instalação
@@ -82,7 +83,7 @@ O guia passo a passo de cada recurso, com o feedback esperado no leitor de tela:
 
 ## 🧪 Testes
 
-**224 testes: 199 unitários** (Node, runner nativo, incluindo inferência de IA real com os 6 modelos fixados) **e 25 E2E** (23 na suíte padrão + 2 opt-in de IA real) com a extensão carregada de verdade no Chromium pelo Playwright.
+**229 testes: 204 unitários** (Node, runner nativo, incluindo inferência de IA real com os 6 modelos fixados) **e 25 E2E** (23 na suíte padrão + 2 opt-in de IA real) com a extensão carregada de verdade no Chromium pelo Playwright.
 
 ```bash
 cd clarifica-ai/tests
@@ -111,6 +112,7 @@ A biblioteca de IA e cada modelo têm versão **fixada por commit (SHA)** no Hug
 | **v1.3.0** | Áudio e multimodal | ✅ 09/11/2026 |
 | **v1.4.0** | Legendas ao vivo, bilinguismo e acessibilidade audiovisual | ✅ 10/11/2026 |
 | **v2.0.0** | Versão final — QA local, saída em português, painel WCAG, sincronização, Firefox | ✅ 12/11/2026 |
+| **v2.1.0** | Daltonização compensatória, QA em português com original visível, contraste AAA do painel WCAG | ✅ 23/12/2026 |
 
 O que foi planejado e entregue em cada versão, em detalhe: [`VERSOES.md`](VERSOES.md).
 
@@ -118,7 +120,7 @@ Cada etapa mantém os princípios do projeto: execução local da IA, privacidad
 
 ## ⚠️ Limitações e recursos complementares
 
-As limitações mais relevantes: o QA tem melhor qualidade em páginas em **inglês** (modelo treinado em inglês); as legendas ao vivo são **aproximadas em tempo real** (atraso típico de 5 a 15 s) e plataformas com **DRM** produzem silêncio na captura; o **Firefox** não tem legendas ao vivo (APIs ausentes na plataforma); o OCR lê apenas **texto impresso**. A lista completa e honesta das limitações e as ferramentas complementares recomendadas (VLibras, NVDA, JAWS): [`docs/LIMITACOES.md`](docs/LIMITACOES.md).
+As limitações mais relevantes: o QA tem melhor qualidade em páginas em **inglês** (modelo treinado em inglês — a v2.1.0 traduz a resposta para português, mas a extração continua sendo a do modelo em inglês); as matrizes de daltonização foram validadas matematicamente, ainda sem teste com usuários daltônicos; as legendas ao vivo são **aproximadas em tempo real** (atraso típico de 5 a 15 s) e plataformas com **DRM** produzem silêncio na captura; o **Firefox** não tem legendas ao vivo (APIs ausentes na plataforma); o OCR lê apenas **texto impresso**. A lista completa e honesta das limitações e as ferramentas complementares recomendadas (VLibras, NVDA, JAWS): [`docs/LIMITACOES.md`](docs/LIMITACOES.md).
 
 ## 🤝 Contribuir e reportar problemas
 

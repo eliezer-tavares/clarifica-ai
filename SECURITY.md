@@ -8,8 +8,8 @@ Segurança e privacidade são o núcleo do projeto: toda a inteligência artific
 
 | Versão | Suportada |
 |--------|-----------|
-| 2.0.x | ✅ Sim |
-| 1.x | ❌ Não — atualize para a 2.0.0 |
+| 2.1.x | ✅ Sim |
+| 1.x | ❌ Não — atualize para a 2.1.0 |
 
 ## Como reportar uma vulnerabilidade
 

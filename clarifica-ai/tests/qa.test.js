@@ -100,7 +100,7 @@ test('qa: o popup passa opcoes de idioma/claro no summarize e na descrição de 
   const popup = readExt('popup/popup.js');
   assert.match(popup, /type:\s*'summarize',\s*data:\s*texto\.substring\(0,\s*3000\),\s*opcoes:/, 'opcoes cruzam a fronteira no summarize');
   assert.match(popup, /type:\s*'describe-image',\s*data:\s*img\.src,\s*opcoes:/, 'opcoes cruzam a fronteira na descrição de imagens');
-  assert.match(popup, /type:\s*'question-answering',\s*data:\s*\{\s*pergunta,\s*contexto\s*\}/, 'QA envia pergunta + contexto');
+  assert.match(popup, /type:\s*'question-answering',\s*data:\s*\{\s*pergunta,\s*contexto\s*\},\s*opcoes:/, 'QA envia pergunta + contexto + opcoes (v2.1.0)');
 });
 
 // ---- 2. Estrutura do popup ----
@@ -178,6 +178,37 @@ test('qa: página com pouco texto recusa com mensagem clara e sem Worker', async
   await sleep(30);
   assert.equal(statusEl.textContent, 'A página tem pouco texto para perguntas e respostas.', 'código contexto-curto traduzido');
   assert.equal(FakeWorker.instances.length, 0, 'nenhum Worker criado');
+});
+
+test('qa: worker traduz a resposta com o opus-mt do registry e devolve o trecho original (v2.1.0)', () => {
+  // Mesma cadeia modelo→modelo do resumo/descrição, sem modelo novo: a
+  // revisão do opus-mt no bloco de QA é a fixada no registry desde a v1.3.0.
+  const blocoQa = WORKER_JS.slice(WORKER_JS.indexOf("type === 'question-answering'"));
+  assert.match(blocoQa, /opcoes\.idioma === 'pt'/, 'QA respeita opcoes.idioma');
+  assert.match(blocoQa, /pipeline\('translation',\s*'Xenova\/opus-mt-en-ROMANCE'/, 'tradução pelo opus-mt já fixado');
+  assert.match(blocoQa, /revision:\s*'9d2ba69ac80c8e8453c3d9a1e2323a0e7b8ca3cd'/, 'revisão do registry, sem download novo');
+  assert.match(blocoQa, /answerOriginal: trechoOriginal/, 'trecho original devolvido para conferência');
+  assert.match(blocoQa, /translated: false/, 'falha de tradução devolve o original em vez de derrubar a pergunta');
+});
+
+test('qa: com idioma de saída em português, a resposta traduzida aparece com o trecho original rotulado (v2.1.0)', async () => {
+  const { stub, document } = await setup();
+  const paragrafo = document.createElement('p');
+  paragrafo.textContent = 'Conteúdo suficiente da página para responder perguntas. '.repeat(4);
+  document.querySelector('main').appendChild(paragrafo);
+  document.getElementById('pergunta').value = 'O que a página diz?';
+  document.getElementById('idioma-saida').value = 'pt';
+  botao(document, 'perguntar').click();
+  await aguardar(() => Promise.resolve(stub.calls.executeScript.length === 1), 3000);
+  assert.equal(stub.calls.executeScript[0].args[1].idioma, 'pt', 'idioma de saída cruza a fronteira no QA');
+  await aguardar(() => Promise.resolve(FakeWorker.instances.length > 0 && FakeWorker.instances[0].received.length > 0), 3000);
+  assert.equal(FakeWorker.instances[0].received[0].opcoes.idioma, 'pt', 'opcoes.idioma chega ao worker');
+  await aguardar(() => Promise.resolve(document.getElementById('ai-output').textContent.includes('RESPOSTA-TRADUZIDA')), 3000);
+  const saida = document.getElementById('ai-output').textContent;
+  assert.match(saida, /Resposta em português/, 'resposta traduzida rotulada em português');
+  assert.match(saida, /Trecho original da página: RESPOSTA-TESTE/, 'trecho original visível para conferência');
+  assert.ok(saida.indexOf('RESPOSTA-TRADUZIDA') < saida.indexOf('RESPOSTA-TESTE'), 'português primeiro, original depois');
+  assert.equal(statusDe(document).textContent, 'Resposta encontrada na página!');
 });
 
 test('qa: erro codificado do worker (erro-qa) é traduzido para a interface', async () => {

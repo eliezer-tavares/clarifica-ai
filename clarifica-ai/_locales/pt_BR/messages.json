@@ -125,6 +125,8 @@
   "statusPerguntaVazia": { "message": "Digite uma pergunta antes de usar o assistente." },
   "statusQaOk": { "message": "Resposta encontrada na página!" },
   "prefixoQa": { "message": "Resposta (extraída do texto da página):" },
+  "prefixoQaPt": { "message": "Resposta em português (trecho da página traduzido):" },
+  "prefixoQaOriginal": { "message": "Trecho original da página:" },
   "statusContextoCurto": { "message": "A página tem pouco texto para perguntas e respostas." },
   "statusErroQa": { "message": "Falha ao responder a pergunta." },
   "statusFalhaSincronizacao": { "message": "Falha ao sincronizar com as outras abas abertas." },

@@ -1,6 +1,6 @@
 # 🏗️ Arquitetura e notas de engenharia — Clarifica.ai
 
-> Complemento do [`README.md`](../README.md): estrutura completa do repositório, fluxo técnico e as notas de engenharia acumuladas em cada versão. Estado da documentação: v2.0.0.
+> Complemento do [`README.md`](../README.md): estrutura completa do repositório, fluxo técnico e as notas de engenharia acumuladas em cada versão. Estado da documentação: v2.1.0.
 
 ## Estrutura do repositório
 
@@ -17,6 +17,8 @@
 ├── CITATION.cff           # Metadados de citação (Citation File Format 1.2.0)
 ├── VERSOES.md             # Histórico detalhado das versões do projeto (pt-BR)
 ├── VERSIONS.md            # Espelho em inglês de VERSOES.md
+├── CHANGELOG.md           # Changelog resumido por versão (pt-BR)
+├── CHANGELOG_EN.md        # Espelho em inglês de CHANGELOG.md
 ├── docs/                  # Documentação detalhada
 │   ├── FUNCIONALIDADES.md   # Tabela completa de funcionalidades + guia de uso (pt-BR)
 │   ├── FEATURES.md          # Espelho em inglês de FUNCIONALIDADES.md
@@ -28,7 +30,8 @@
 │   ├── TESTING.md           # Espelho em inglês de TESTES.md
 │   ├── CHROME_WEB_STORE.md  # Guia passo a passo de publicação na Chrome Web Store
 │   ├── PRIVACY_POLICY.md    # Política de privacidade (pt-BR/en) exigida pela loja
-│   └── FIREFOX.md           # Diferenças, limitações e testes no Firefox
+│   ├── FIREFOX.md           # Diferenças, limitações e testes no Firefox
+│   └── adr/                 # Decisões de arquitetura (ADRs bilíngues, desde a v2.1.0)
 └── clarifica-ai/          # Pasta carregada no Chrome ("Carregar sem compactação")
     ├── manifest.json      # Manifest V3: atalhos, permissões mínimas (incl. tabCapture/offscreen), CSP, ícone, default_locale, Chrome 116+
     ├── manifest.firefox.json  # Manifest V2 espelho (v2.0.0): event page, Firefox 115+, sem tabCapture/offscreen
@@ -36,7 +39,7 @@
     ├── offscreen/         # Documento offscreen (v1.4.0): captura de aba, janelas contínuas, worker Whisper, montagem do WebVTT
     │   ├── offscreen.html
     │   └── offscreen.js
-    ├── _locales/          # Mensagens pt-BR/en da interface (pt_BR é o default; 127 chaves em paridade)
+    ├── _locales/          # Mensagens pt-BR/en da interface (pt_BR é o default; 129 chaves em paridade)
     │   ├── pt_BR/messages.json
     │   └── en/messages.json
     ├── popup/
@@ -90,3 +93,6 @@ Ajustes aplicados sobre a especificação original, identificados durante as bat
 - **v2.0.0 — Painel de auditoria WCAG com julgamento puro:** a COLETA de descritores planos (imagens, vídeos, controles, links, iframes, títulos, lang) vive na função injetada; o JULGAMENTO vive na função pura `auditarAcessibilidade` (7 critérios) — mesmo contrato das legendas, com cópia inline marcada e paridade por teste. O dialog NÃO modal (`aria-modal="false"`) foca o botão de fechar ao abrir (WCAG 2.4.3), fecha com Esc e o MutationObserver reexecuta a auditoria com debounce de 1,2 s — ignorando mutações do próprio painel para não entrar em laço de observação.
 - **v2.0.0 — Sincronização com fonte única:** o estado (filtro, intensidade, perfil, opção de sincronização) vive no `chrome.storage` — o service worker RELÊ o storage a cada aplicação (o popup não duplica estado, apenas pede a propagação). As cópias canônicas das lógicas de FILTROS e PERFIS no service worker são mantidas idênticas às do popup por teste de paridade (mesma disciplina das legendas), e a limpeza reusa o MESMO `executarAcao('reset-all')` do atalho — o Ctrl+Shift+X passa a limpar também as abas sincronizadas.
 - **v2.0.0 — Suporte a Firefox honesto:** `manifest.firefox.json` (MV2, event page, gecko id, Firefox 115+) sem tabCapture/offscreen (as APIs não existem no Firefox); o popup detecta o Firefox pelo `navigator.userAgent` e oculta os controles de legendas ao vivo com guarda no fluxo — o usuário recebe a limitação no idioma da interface em vez de um erro genérico. Diferenças e testes documentados em [`docs/FIREFOX.md`](FIREFOX.md).
+- **v2.1.0 — Daltonização compensatória em matriz linear (ADR 0001):** as matrizes de simulação foram substituídas por matrizes que deslocam o eixo confundido para o eixo preservado e para a luminância (protanopia/deuteranopia: `B' = B + k·(R−G)`; tritanopia: `R' = R + 0,45·(B−G)`), mantendo linhas RGB somando 1 (neutros exatos), alfa intocado e interpolação de intensidade — tudo dentro do mesmo `feColorMatrix` na GPU, sem processamento por pixel. A separação vermelho/verde em azul e luminância é asserção de teste (`css-filters.test.js`), e as cópias popup/background seguem em paridade provada. Validação clínica/com usuários daltônicos fica para o roadmap, declarada como limite.
+- **v2.1.0 — QA em português pela cadeia existente (ADR 0002):** `opcoes.idioma` passou a cruzar também o fluxo de perguntas (popup → página → worker); o worker traduz o trecho extraído com o opus-mt já fixado e devolve `answer` + `answerOriginal` + `translated` — o popup mostra o português primeiro e o original rotulado. Falha de tradução degrada para o trecho original (`translated: false`), nunca para erro da pergunta. Nenhum modelo novo: registry permanece v4.
+- **v2.1.0 — Painel WCAG opaco com contraste AAA (ADR 0003):** fundo `#020617` totalmente opaco (o `rgba(...,0.94)` vazava a página subjacente) e textos com razão ≥ 7:1; o teste abre o painel real no jsdom, lê os estilos aplicados e calcula as razões com a fórmula oficial — regressão de contraste quebra a suíte.

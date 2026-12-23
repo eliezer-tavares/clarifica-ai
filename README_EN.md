@@ -2,7 +2,7 @@
 
 > Universal accessibility with local Artificial Intelligence: **questions and answers about the page**, summaries in **Portuguese**, image description, **live CC captions**, audio transcription, OCR, EN→PT translation, read aloud, Essential Reading Mode, color blindness filters, synchronized neurodivergent profiles (ASD, ADHD, Dyslexia) and a **real-time WCAG audit panel** — right in the browser, 100% offline.
 
-**License:** Apache-2.0 · **Version:** 2.0.0 (final release) · **Manifest:** V3 (Chromium) + MV2 (Firefox) · **Browsers:** Chrome 116+, Edge, Brave and other Chromium browsers · Firefox 115+ (without live captions) · **AI:** Edge AI (local), no data leaves the device
+**License:** Apache-2.0 · **Version:** 2.1.0 · **Manifest:** V3 (Chromium) + MV2 (Firefox) · **Browsers:** Chrome 116+, Edge, Brave and other Chromium browsers · Firefox 115+ (without live captions) · **AI:** Edge AI (local), no data leaves the device
 
 ![CI](https://github.com/eliezer-tavares/clarifica-ai/actions/workflows/ci.yml/badge.svg)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24268882.svg)](https://doi.org/10.5281/zenodo.24268882)
@@ -16,6 +16,7 @@
 - **Tests:** consolidated report in [`clarifica-ai/tests/TEST_REPORT_EN.md`](clarifica-ai/tests/TEST_REPORT_EN.md) (English) and [`clarifica-ai/tests/TEST_REPORT.md`](clarifica-ai/tests/TEST_REPORT.md) (pt-BR)
 - **Contributing and security:** [`CONTRIBUTING_EN.md`](CONTRIBUTING_EN.md) (environment, conventions and PR process) · [`SECURITY_EN.md`](SECURITY_EN.md) (private channel for vulnerabilities) · [`CODE_OF_CONDUCT_EN.md`](CODE_OF_CONDUCT_EN.md) (community code of conduct)
 - **ORCID:** [0009-0007-2577-8635](https://orcid.org/0009-0007-2577-8635)
+- **Architecture decisions (ADRs):** [`docs/adr/`](docs/adr/README.md) (bilingual)
 - **Detailed documentation:** [features and usage](docs/FEATURES.md) · [architecture and engineering notes](docs/ARCHITECTURE.md) · [limitations and complementary tools](docs/LIMITATIONS.md) · [test suite](docs/TESTING.md) · [versions and history](VERSIONS.md) · [model registry](clarifica-ai/VERSOES_MODELOS.md) · [Firefox](docs/FIREFOX.md) · [Chrome Web Store](docs/CHROME_WEB_STORE.md) · [privacy policy](docs/PRIVACY_POLICY.md)
 
 ---
@@ -29,7 +30,7 @@ Clarifica.ai is a browser extension that turns any web page into a clearer, more
 - 📖 **Essential Reading Mode** — silences navigation, footers and ads and moves focus to the main content (`Ctrl+Shift+L`).
 - ✨ **AI summarization** — quantized DistilBART in a dedicated Web Worker (`Ctrl+Shift+R`).
 - 🖼️ **Image description** — ViT-GPT2 generates `alt`/`aria-label` for undescribed images (`Ctrl+Shift+A`).
-- ❓ **Page Q&A (extractive QA)** — the answer is always a passage of the page's own text: hallucination eliminated by construction (distilbert-squad).
+- ❓ **Page Q&A (extractive QA)** — the answer is always a passage of the page's own text: hallucination eliminated by construction (distilbert-squad). With the output language set to Portuguese, the excerpt is translated by the already-pinned opus-mt and the original stays visible for checking (v2.1.0).
 - 🇧🇷 **Portuguese output + Plain Portuguese** — model-to-model chain in the same worker; short sentences and direct word order via generation parameters.
 - 💬 **Live CC captions** — tab audio capture + local Whisper in continuous 7 s windows; WebVTT `<track>` with an overlay fallback; no duration cap.
 - 🌍 **Caption bilingualism** — original language or English (Whisper's `task: translate` — zero new models).
@@ -37,9 +38,9 @@ Clarifica.ai is a browser extension that turns any web page into a clearer, more
 - 📄 **Image OCR** — TrOCR-small applies printed text as `alt`/`aria-label` (WCAG 1.4.5).
 - 🌍 **EN→PT passage translation** — opus-mt with the destination pinned by `>>pt<<` (up to 1,500 characters).
 - 🔊 **Read aloud** — Web Speech API with the system voices (no model, no download).
-- 🔴🟢🔵 **Color blindness filters** — protanopia, deuteranopia and tritanopia with intensity interpolated from 0 to 100% (WCAG 1.4.1).
+- 🔴🟢🔵 **Color blindness filters** — full compensatory daltonization (v2.1.0): protanopia, deuteranopia and tritanopia remap confused colors onto the preserved axes (blue, yellow, red and luminance), with intensity interpolated from 0 to 100% (WCAG 1.4.1).
 - 🧩 **Neurodivergent profiles** — ASD (less stimulation), ADHD (spotlight and reading blocks) and Dyslexia (spacing and ruler), exclusive, persisted and synchronized across tabs.
-- 🧪 **Real-time WCAG audit panel** — 7 criteria with counts and fix hints; accessible dialog that closes with `Esc` and updates with the page.
+- 🧪 **Real-time WCAG audit panel** — 7 criteria with counts and fix hints; accessible, opaque dialog with AAA contrast (v2.1.0) that closes with `Esc` and updates with the page.
 - 🔍 **WCAG 1.2.2 checker** — inventories caption-less videos and generates the captions right there.
 - 🔄 **Synchronization** — filter and profile re-applied on every navigation and propagated to already-open tabs (20-tab cap).
 - ♻️ **Restore page** — `Ctrl+Shift+X` turns everything off and returns the page to its original state.
@@ -49,7 +50,7 @@ What exactly happens in each feature, how to trigger it from the popup and what 
 ## ⚙️ Requirements
 
 - A Chromium-based browser, version **116 or higher** (Chrome, Edge, Brave, Opera) — v1.4.0 raised the minimum from 102 to 116 because `chrome.tabCapture.getMediaStreamId` in the service worker requires Chrome 116+ (the offscreen document exists since 109). **Firefox 115+** is supported via Manifest V2 (`manifest.firefox.json`) with every feature except live captions (tab capture does not exist on Firefox — declared limitation).
-- About **865 MB** of free disk space for the AI models, downloaded once on the first use of each feature (~300 MB for summarization, ~250 MB for vision, ~115 MB for translation, ~70 MB for Q&A, ~60 MB for OCR, ~45 MB for transcription/captions — read aloud uses the system voices and downloads nothing). **v2.0.0 adds only the QA model (~70 MB)**: Portuguese output adds NO model (model-to-model chain with the already-pinned opus-mt).
+- About **865 MB** of free disk space for the AI models, downloaded once on the first use of each feature (~300 MB for summarization, ~250 MB for vision, ~115 MB for translation, ~70 MB for Q&A, ~60 MB for OCR, ~45 MB for transcription/captions — read aloud uses the system voices and downloads nothing). **v2.1.0 adds no model at all**: compensatory daltonization, Portuguese QA (model-to-model chain with the already-pinned opus-mt) and panel contrast are code only.
 - An internet connection **only** on the first use of each model; afterwards everything works 100% offline.
 
 ## 📥 Installation
@@ -82,7 +83,7 @@ The step-by-step guide for each feature, with the expected screen reader feedbac
 
 ## 🧪 Tests
 
-**224 tests: 199 unit** (Node, native runner, including real AI inference with the 6 pinned models) **and 25 E2E** (23 in the standard suite + 2 real-AI opt-ins) with the extension actually loaded in Chromium by Playwright.
+**229 tests: 204 unit** (Node, native runner, including real AI inference with the 6 pinned models) **and 25 E2E** (23 in the standard suite + 2 real-AI opt-ins) with the extension actually loaded in Chromium by Playwright.
 
 ```bash
 cd clarifica-ai/tests
@@ -111,6 +112,7 @@ The AI library and each model have a version **pinned by commit (SHA)** on Huggi
 | **v1.3.0** | Audio and multimodal | ✅ 2026-11-09 |
 | **v1.4.0** | Live captions, bilingualism and audiovisual accessibility | ✅ 2026-11-10 |
 | **v2.0.0** | Final release — local QA, Portuguese output, WCAG panel, synchronization, Firefox | ✅ 2026-11-12 |
+| **v2.1.0** | Compensatory daltonization, Portuguese QA with visible original, AAA contrast in the WCAG panel | ✅ 2026-12-23 |
 
 What was planned and delivered in each version, in detail: [`VERSIONS.md`](VERSIONS.md).
 
@@ -118,7 +120,7 @@ Each step keeps the project's principles: local AI execution, privacy by default
 
 ## ⚠️ Limitations and complementary tools
 
-The most relevant limitations: Q&A works best on **English** pages (the model was trained on English); live captions are **near real-time** (typical 5–15 s delay) and **DRM** platforms produce silence in the capture; **Firefox** has no live captions (platform APIs are missing); the OCR reads only **printed text**. The complete, honest list of limitations and the recommended complementary tools (VLibras, NVDA, JAWS): [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+The most relevant limitations: Q&A works best on **English** pages (the model was trained on English — v2.1.0 translates the answer into Portuguese, but extraction is still the English model's); the daltonization matrices were validated mathematically, not yet tested with color-blind users; live captions are **near real-time** (typical 5–15 s delay) and **DRM** platforms produce silence in the capture; **Firefox** has no live captions (platform APIs are missing); the OCR reads only **printed text**. The complete, honest list of limitations and the recommended complementary tools (VLibras, NVDA, JAWS): [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
 ## 🤝 Contributing and reporting issues
 

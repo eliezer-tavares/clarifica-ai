@@ -23,20 +23,30 @@
 // === INÍCIO DA LÓGICA PURA DE FILTROS (seção extrável: exercitada em
 // Node por css-filters.test.js — não depende de chrome.* nem de DOM) ===
 
-// Matrizes feColorMatrix de correção cromática (4 linhas × 5 colunas,
-// luminância preservada: cada linha RGB soma 1; alfa intocado).
+// Matrizes feColorMatrix de DALTONIZAÇÃO COMPENSATÓRIA (v2.1.0 — ADR
+// docs/adr/0001): substituem as matrizes de atenuação/simulação da v2.0.0.
+// O eixo confundido é remapeado para o eixo preservado e para a luminância:
+//   protanopia/deuteranopia (confusão vermelho-verde): a diferença R-G vai
+//     para o canal azul (vermelho escurece e ganha azul; verde clareia e
+//     perde azul, ficando mais amarelo — eixo azul-amarelo preservado);
+//   tritanopia (confusão azul-amarelo): a diferença B-G vai para o canal
+//     vermelho (azul escurece e ganha vermelho; verde clareia — eixo
+//     vermelho-verde preservado).
+// Cada linha RGB soma 1 (branco, preto e cinzas preservados exatamente) e o
+// alfa é intocado. A separação vermelho/verde em azul e luminância é provada
+// em tests/css-filters.test.js.
 const MATRIZES_DALTONISMO = {
-  protanopia: [0.567, 0.433, 0, 0, 0,
-               0.558, 0.442, 0, 0, 0,
-               0, 0.242, 0.758, 0, 0,
+  protanopia: [0.65, 0.35, 0, 0, 0,
+               0.15, 0.85, 0, 0, 0,
+               0.55, -0.55, 1, 0, 0,
                0, 0, 0, 1, 0],
-  deuteranopia: [0.625, 0.375, 0, 0, 0,
-                 0.7, 0.3, 0, 0, 0,
-                 0, 0.3, 0.7, 0, 0,
+  deuteranopia: [0.7, 0.3, 0, 0, 0,
+                 0.2, 0.8, 0, 0, 0,
+                 0.6, -0.6, 1, 0, 0,
                  0, 0, 0, 1, 0],
-  tritanopia: [0.95, 0.05, 0, 0, 0,
-               0, 0.433, 0.567, 0, 0,
-               0, 0.475, 0.525, 0, 0,
+  tritanopia: [1, -0.45, 0.45, 0, 0,
+               0, 0.85, 0.15, 0, 0,
+               0, 0.35, 0.65, 0, 0,
                0, 0, 0, 1, 0]
 };
 
@@ -532,11 +542,22 @@ document.addEventListener('DOMContentLoaded', () => {
           statusEl.textContent = mensagem('statusPerguntaVazia');
           return;
         }
-        const resultado = await enviarParaContent('perguntar', { pergunta });
+        // v2.1.0 (ADR 0002): o seletor de idioma de saída passa a valer
+        // também para o QA — com 'pt', a resposta extraída é traduzida no
+        // worker pelo opus-mt já fixado e o trecho original volta junto.
+        const resultado = await enviarParaContent('perguntar', {
+          pergunta,
+          idioma: idiomaSaidaEl.value === 'pt' ? 'pt' : 'original'
+        });
         if (resultado?.error) statusEl.textContent = textoDeErro(resultado.error);
         else if (typeof resultado?.resposta === 'string' && resultado.resposta.trim()) {
           statusEl.textContent = mensagem('statusQaOk');
-          aiOutput.textContent = `${mensagem('prefixoQa')} ${resultado.resposta.trim()}`;
+          const original = typeof resultado.respostaOriginal === 'string' ? resultado.respostaOriginal.trim() : '';
+          // Traduzida: português primeiro e o trecho original rotulado logo
+          // abaixo (conferência da fonte). Sem tradução: como na v2.0.0.
+          aiOutput.textContent = resultado.traduzida && original && original !== resultado.resposta.trim()
+            ? `${mensagem('prefixoQaPt')} ${resultado.resposta.trim()}\n${mensagem('prefixoQaOriginal')} ${original}`
+            : `${mensagem('prefixoQa')} ${resultado.resposta.trim()}`;
           resultArea.classList.remove('hidden');
         }
         else statusEl.textContent = mensagem('statusSemResposta');
@@ -1186,11 +1207,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const { worker, urlBlob } = await criarWorkerIA();
         const encerrar = () => { worker.terminate(); URL.revokeObjectURL(urlBlob); };
         return await new Promise((resolve) => {
-          worker.postMessage({ type: 'question-answering', data: { pergunta, contexto } });
+          // v2.1.0: opcoes.idioma cruza a fronteira (seletor do popup) —
+          // 'pt' traduz a resposta no worker; o trecho original volta em
+          // respostaOriginal para exibição rotulada no popup.
+          worker.postMessage({
+            type: 'question-answering',
+            data: { pergunta, contexto },
+            opcoes: { idioma: extras && extras.idioma === 'pt' ? 'pt' : 'original' }
+          });
           worker.onmessage = (e) => {
             if (e.data.type === 'qa-answer') {
               encerrar();
-              resolve({ resposta: String(e.data.answer || '').trim(), score: e.data.score });
+              resolve({
+                resposta: String(e.data.answer || '').trim(),
+                respostaOriginal: String(e.data.answerOriginal || '').trim(),
+                traduzida: e.data.translated === true,
+                score: e.data.score
+              });
             } else if (e.data.type === 'error') {
               encerrar();
               resolve({ error: e.data.error || 'erro-qa' });
@@ -1398,7 +1431,11 @@ document.addEventListener('DOMContentLoaded', () => {
       painel.setAttribute('role', 'dialog');
       painel.setAttribute('aria-modal', 'false');
       painel.setAttribute('aria-label', rotulos.titulo || 'Auditoria WCAG');
-      painel.style.cssText = 'position:fixed;top:12px;right:12px;width:min(320px,92vw);max-height:min(70vh,560px);overflow-y:auto;background:rgba(2,6,23,0.94);color:#ffffff;font-size:0.9rem;line-height:1.45;border-radius:12px;z-index:2147483647;box-shadow:0 12px 32px rgba(0,0,0,0.5);padding:14px 16px;font-family:system-ui,sans-serif;';
+      // v2.1.0 (ADR 0003): fundo OPACO (#020617) — o rgba(2,6,23,0.94) da
+      // v2.0.0 deixava a página vazar e derrubava o contraste do rodapé.
+      // Todos os textos do painel têm razão >= 7:1 (AAA) sobre o fundo,
+      // provado por cálculo em tests/auditoria.test.js.
+      painel.style.cssText = 'position:fixed;top:12px;right:12px;width:min(320px,92vw);max-height:min(70vh,560px);overflow-y:auto;background:#020617;color:#ffffff;font-size:0.9rem;line-height:1.45;border:2px solid #94a3b8;border-radius:12px;z-index:2147483647;box-shadow:0 12px 32px rgba(0,0,0,0.5);padding:14px 16px;font-family:system-ui,sans-serif;';
 
       const cabecalho = document.createElement('div');
       cabecalho.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;';
@@ -1408,7 +1445,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const btnFecharPainel = document.createElement('button');
       btnFecharPainel.type = 'button';
       btnFecharPainel.textContent = rotulos.fechar || 'Fechar';
-      btnFecharPainel.style.cssText = 'background:#1e293b;color:#ffffff;border:1px solid #475569;border-radius:6px;padding:4px 10px;font-size:0.8rem;cursor:pointer;';
+      btnFecharPainel.style.cssText = 'background:#1e293b;color:#ffffff;border:1px solid #94a3b8;border-radius:6px;padding:4px 10px;font-size:0.8rem;cursor:pointer;';
       cabecalho.appendChild(tituloPainel);
       cabecalho.appendChild(btnFecharPainel);
       painel.appendChild(cabecalho);
@@ -1416,7 +1453,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const regiaoViva = document.createElement('p');
       regiaoViva.setAttribute('role', 'status');
       regiaoViva.setAttribute('aria-live', 'polite');
-      regiaoViva.style.cssText = 'font-size:0.82rem;margin:0 0 8px;color:#cbd5f5;';
+      regiaoViva.style.cssText = 'font-size:0.82rem;margin:0 0 8px;color:#e2e8f0;';
       painel.appendChild(regiaoViva);
 
       const lista = document.createElement('ul');
@@ -1425,7 +1462,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const rodape = document.createElement('p');
       rodape.textContent = rotulos.rodape || '';
-      rodape.style.cssText = 'font-size:0.72rem;color:#94a3b8;margin:0;';
+      rodape.style.cssText = 'font-size:0.72rem;color:#cbd5e1;margin:0;';
       painel.appendChild(rodape);
 
       const anunciarNaPagina = (texto) => {

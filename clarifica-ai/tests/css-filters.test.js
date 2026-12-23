@@ -64,11 +64,49 @@ test('filtros: matrizes não são identidade e são distintas entre si', () => {
   assert.notDeepEqual(d, t);
 });
 
-test('filtros: simulação — protanopia reduz a percepção de vermelho puro', () => {
-  const p = MATRIZES_DALTONISMO.protanopia;
-  const saida = [p[0], p[1], p[2]]; // R,G,B resultantes para entrada vermelha
-  assert.ok(saida[0] < 0.99, 'vermelho percebido diminui');
-  assert.ok(saida[1] > 0.2, 'verde aumenta (confusão típica de protanopia)');
+// Aplica a matriz 4x5 a uma cor RGB (alfa ignorado), com saturação em
+// [0, 1] como faz o feColorMatrix do navegador.
+function aplicarMatriz(m, [r, g, b]) {
+  const entrada = [r, g, b, 1, 1];
+  return [0, 1, 2].map((linha) => {
+    const valor = m.slice(linha * 5, linha * 5 + 5).reduce((soma, coef, i) => soma + coef * entrada[i], 0);
+    return Math.min(1, Math.max(0, valor));
+  });
+}
+const luminancia601 = ([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b;
+
+test('filtros: compensação (v2.1.0) — protanopia/deuteranopia separam vermelho e verde em azul e luminância', () => {
+  // Vermelho puro e verde puro são o par confundido clássico: nas matrizes
+  // de simulação da v2.0.0 eles apenas dessaturavam. Na daltonização
+  // compensatória o vermelho escurece e ganha azul; o verde clareia e
+  // perde azul — separação mensurável nos dois eixos preservados.
+  for (const tipo of ['protanopia', 'deuteranopia']) {
+    const m = MATRIZES_DALTONISMO[tipo];
+    const vermelho = aplicarMatriz(m, [1, 0, 0]);
+    const verde = aplicarMatriz(m, [0, 1, 0]);
+    assert.ok(vermelho[2] - verde[2] >= 0.55,
+      `${tipo}: canal azul separa vermelho (${vermelho[2].toFixed(2)}) de verde (${verde[2].toFixed(2)})`);
+    assert.ok(luminancia601(verde) - luminancia601(vermelho) >= 0.16,
+      `${tipo}: luminância separa verde (${luminancia601(verde).toFixed(3)}) de vermelho (${luminancia601(vermelho).toFixed(3)})`);
+  }
+});
+
+test('filtros: compensação (v2.1.0) — tritanopia separa azul e verde em vermelho e luminância; neutros preservados', () => {
+  const m = MATRIZES_DALTONISMO.tritanopia;
+  const azul = aplicarMatriz(m, [0, 0, 1]);
+  const verde = aplicarMatriz(m, [0, 1, 0]);
+  assert.ok(azul[0] - verde[0] >= 0.45,
+    `tritanopia: canal vermelho separa azul (${azul[0].toFixed(2)}) de verde (${verde[0].toFixed(2)})`);
+  assert.ok(luminancia601(verde) - luminancia601(azul) >= 0.24,
+    `tritanopia: luminância separa verde (${luminancia601(verde).toFixed(3)}) de azul (${luminancia601(azul).toFixed(3)})`);
+  // Neutros exatos nas três matrizes (linhas somam 1): branco, preto, cinza.
+  for (const tipo of TIPOS) {
+    for (const neutro of [[1, 1, 1], [0, 0, 0], [0.5, 0.5, 0.5]]) {
+      const saida = aplicarMatriz(MATRIZES_DALTONISMO[tipo], neutro);
+      saida.forEach((v, i) => assert.ok(Math.abs(v - neutro[i]) < 1e-9,
+        `${tipo}: neutro ${neutro} preservado (canal ${i} = ${v})`));
+    }
+  }
 });
 
 test('intensidade 100 devolve a matriz de referência e 0 devolve a identidade', () => {
@@ -81,7 +119,7 @@ test('intensidade 100 devolve a matriz de referência e 0 devolve a identidade',
   }
 });
 
-test('intensidade: interpolação exata em 50% (protanopia célula R = 0.7835)', () => {
+test('intensidade: interpolação exata em 50% (protanopia célula R = 0.825)', () => {
   const meia = matrizComIntensidade(MATRIZES_DALTONISMO.protanopia, 50);
   const esperado = 0.5 * MATRIZES_DALTONISMO.protanopia[0] + 0.5 * 1;
   assert.ok(Math.abs(meia[0] - esperado) < 1e-9, `célula [0] = ${meia[0]} (esperado ${esperado})`);
@@ -124,7 +162,7 @@ test('filtroDaltonismoCss: data URI com feColorMatrix, intensidade aplicada e ti
   const cheio = filtroDaltonismoCss('protanopia', 100);
   assert.match(cheio, /data:image\/svg\+xml/);
   assert.match(cheio, /feColorMatrix/);
-  assert.match(cheio, /0\.567/);
+  assert.match(cheio, /0\.65/);
   assert.match(cheio, /^url\(".*"\)$/);
 
   const nulo = filtroDaltonismoCss('protanopia', 0);

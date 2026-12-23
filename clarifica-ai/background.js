@@ -369,18 +369,20 @@ try {
 function aplicarEstadoNaPagina(estado) {
   // === INÍCIO DA CÓPIA CANÔNICA DE FILTROS (popup.js — LÓGICA PURA DE
   // FILTROS; paridade garantida por tests/sincronizacao.test.js) ===
+  // Daltonização compensatória (v2.1.0 — ADR docs/adr/0001): cópia idêntica
+  // à do popup.js (paridade por tests/sincronizacao.test.js).
   const MATRIZES_DALTONISMO = {
-    protanopia: [0.567, 0.433, 0, 0, 0,
-                 0.558, 0.442, 0, 0, 0,
-                 0, 0.242, 0.758, 0, 0,
+    protanopia: [0.65, 0.35, 0, 0, 0,
+                 0.15, 0.85, 0, 0, 0,
+                 0.55, -0.55, 1, 0, 0,
                  0, 0, 0, 1, 0],
-    deuteranopia: [0.625, 0.375, 0, 0, 0,
-                   0.7, 0.3, 0, 0, 0,
-                   0, 0.3, 0.7, 0, 0,
+    deuteranopia: [0.7, 0.3, 0, 0, 0,
+                   0.2, 0.8, 0, 0, 0,
+                   0.6, -0.6, 1, 0, 0,
                    0, 0, 0, 1, 0],
-    tritanopia: [0.95, 0.05, 0, 0, 0,
-                 0, 0.433, 0.567, 0, 0,
-                 0, 0.475, 0.525, 0, 0,
+    tritanopia: [1, -0.45, 0.45, 0, 0,
+                 0, 0.85, 0.15, 0, 0,
+                 0, 0.35, 0.65, 0, 0,
                  0, 0, 0, 1, 0]
   };
   function matrizComIntensidade(matriz, intensidade) {

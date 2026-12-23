@@ -53,6 +53,13 @@
 //     ordem direta), via parametrosDeGeracao de scripts/clarifica-puro.js
 //     (mesma fonte canônica, extraída por marcadores nos testes).
 //     Sem opcoes, o comportamento permanece idêntico ao da v1.0.0.
+//
+// v2.1.0 — question-answering aceita opcoes.idioma = 'pt': o trecho
+//   extraído é traduzido pelo opus-mt já fixado (mesma cadeia do resumo e
+//   da descrição — ZERO modelos novos) e a resposta carrega também o
+//   trecho original (answerOriginal) para conferência da fonte. Se a
+//   tradução falhar, volta o trecho original (translated: false) — a
+//   resposta extraída nunca se perde por causa da tradução. ADR 0002.
 
 import { pipeline, env } from '__CLARIFICA_BIBLIOTECA__';
 
@@ -244,6 +251,33 @@ self.onmessage = async (event) => {
       const contexto = String((data && data.contexto) || '');
       if (!pergunta || !contexto.trim()) throw new Error('qa-entrada-invalida');
       const output = await respondedor(pergunta, contexto);
+      const trechoOriginal = String(output.answer || '').trim();
+      // v2.1.0 (ADR 0002): com opcoes.idioma = 'pt', o trecho extraído é
+      // traduzido pelo opus-mt-en-ROMANCE JÁ fixado no registry (v1.3.0) —
+      // nenhum modelo novo, nenhum download novo para quem já usa a saída
+      // em português. O trecho original viaja junto (answerOriginal): a
+      // extratividade continua conferível. Falha de tradução NÃO derruba a
+      // pergunta: devolve o original com translated: false.
+      if (opcoes.idioma === 'pt' && trechoOriginal) {
+        try {
+          self.postMessage({ type: 'status', message: "Traduzindo a resposta para português..." });
+          if (!tradutor) {
+            self.postMessage({ type: 'status', message: "Carregando modelo de tradução (~115MB, 1ª vez só)..." });
+            tradutor = await pipeline('translation', 'Xenova/opus-mt-en-ROMANCE', {
+              quantized: true,
+              revision: '9d2ba69ac80c8e8453c3d9a1e2323a0e7b8ca3cd'
+            });
+          }
+          const traduzido = await tradutor(CODIGO_ALVO_PT + trechoOriginal);
+          const respostaPt = String((traduzido[0] && traduzido[0].translation_text) || '').trim();
+          if (respostaPt) {
+            self.postMessage({ type: 'qa-answer', answer: respostaPt, answerOriginal: trechoOriginal, translated: true, score: output.score });
+            return;
+          }
+        } catch (e) { /* tradução indisponível: segue com o trecho original */ }
+        self.postMessage({ type: 'qa-answer', answer: trechoOriginal, answerOriginal: trechoOriginal, translated: false, score: output.score });
+        return;
+      }
       self.postMessage({ type: 'qa-answer', answer: output.answer, score: output.score });
     } catch (error) {
       self.postMessage({ type: 'error', error: "erro-qa" });

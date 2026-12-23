@@ -112,12 +112,12 @@ test('popup: filtro de protanopia aplica feColorMatrix no elemento raiz e anunci
   });
   const filtro = document.documentElement.style.filter;
   assert.match(filtro, /feColorMatrix/, 'filtro SVG aplicado');
-  assert.match(filtro, /0\.567/, 'matriz de protanopia presente');
+  assert.match(filtro, /0\.65/, 'matriz compensatória de protanopia presente (v2.1.0)');
   assert.equal(statusDe(document).textContent, 'Filtro de daltonismo ativado.');
   const injecao = stub.calls.executeScript[0];
   assert.equal(injecao.args[0], 'daltonismo-protanopia');
   assert.equal(injecao.args[1].intensidade, 100, 'intensidade padrão vai para a página');
-  assert.match(injecao.args[1].cssFilter, /0\.567/, 'CSS do filtro construído no popup');
+  assert.match(injecao.args[1].cssFilter, /0\.65/, 'CSS do filtro construído no popup');
   assert.equal(injecao.args[1].anuncioFiltro, 'Filtro de daltonismo Protanopia ativado.', 'anúncio já traduzido');
   assert.equal(botao(document, 'protanopia').getAttribute('aria-pressed'), 'true', 'filtro ativo marcado');
   assert.ok(anuncio, 'anúncio assertive criado');
@@ -135,8 +135,8 @@ test('popup: intensidade 50 interpola a matriz antes de aplicar', async () => {
   botao(document, 'protanopia').click();
   await sleep(30);
   const filtro = document.documentElement.style.filter;
-  assert.doesNotMatch(filtro, /0\.567/, 'matriz cheia NÃO é aplicada em 50%');
-  assert.match(filtro, /0\.783/, 'interpolação 50% presente (R = 0.783)');
+  assert.doesNotMatch(filtro, /0\.65,/, 'matriz cheia NÃO é aplicada em 50%');
+  assert.match(filtro, /0\.825/, 'interpolação 50% presente (R = 0.825)');
   assert.equal(stub.calls.executeScript[0].args[1].intensidade, 50);
 });
 
@@ -155,7 +155,7 @@ test('popup: mover a intensidade e soltar reaplica o último filtro na página',
   const reaplicacao = stub.calls.executeScript[1];
   assert.equal(reaplicacao.args[0], 'daltonismo-protanopia');
   assert.equal(reaplicacao.args[1].intensidade, 25);
-  assert.match(reaplicacao.args[1].cssFilter, /0\.892/, 'interpolação 25% (R = 0.892)');
+  assert.match(reaplicacao.args[1].cssFilter, /0\.912/, 'interpolação 25% (R = 0.912)');
 });
 
 test('popup: trocar de filtro limpa o anterior e anuncia o novo', async () => {
@@ -194,8 +194,8 @@ test('popup: trocar de filtro limpa o anterior e anuncia o novo', async () => {
     return vivos.length === 1 && /Deuteranopia/.test(vivos[0].textContent);
   });
   const filtro = document.documentElement.style.filter;
-  assert.match(filtro, /0\.625/, 'matriz de deuteranopia aplicada');
-  assert.ok(!filtro.includes('0.567'), 'matriz anterior descartada');
+  assert.match(filtro, /0\.7, 0\.3/, 'matriz compensatória de deuteranopia aplicada');
+  assert.ok(!filtro.includes('0.65'), 'matriz anterior descartada');
   assert.equal(botao(document, 'deuteranopia').getAttribute('aria-pressed'), 'true');
   assert.ok(!botao(document, 'protanopia').hasAttribute('aria-pressed'), 'filtro anterior desmarcado');
   assert.equal(vivos.length, 1, 'apenas o anúncio atual permanece');
@@ -206,7 +206,7 @@ test('popup: tritanopia aplica sua própria matriz (distinta das outras)', async
   const { document } = await setup();
   botao(document, 'tritanopia').click();
   await sleep(40);
-  assert.match(document.documentElement.style.filter, /0\.95,\s*0\.05/, 'matriz de tritanopia aplicada');
+  assert.match(document.documentElement.style.filter, /1,\s*-0\.45,\s*0\.45/, 'matriz compensatória de tritanopia aplicada (v2.1.0)');
 });
 
 test('popup: tema cicla auto → claro → escuro → auto e persiste a escolha', async () => {

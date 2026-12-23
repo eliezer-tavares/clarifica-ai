@@ -125,6 +125,8 @@
   "statusPerguntaVazia": { "message": "Type a question before using the assistant." },
   "statusQaOk": { "message": "Answer found on the page!" },
   "prefixoQa": { "message": "Answer (extracted from the page text):" },
+  "prefixoQaPt": { "message": "Answer in Portuguese (translated page excerpt):" },
+  "prefixoQaOriginal": { "message": "Original page excerpt:" },
   "statusContextoCurto": { "message": "This page has too little text for questions and answers." },
   "statusErroQa": { "message": "Failed to answer the question." },
   "statusFalhaSincronizacao": { "message": "Failed to sync with the other open tabs." },

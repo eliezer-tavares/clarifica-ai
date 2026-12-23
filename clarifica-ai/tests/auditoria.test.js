@@ -9,7 +9,7 @@
 //      real (MutationObserver com debounce) e fecha com Esc.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { makeDom, makeChromeStub, sleep, readExt, substituirI18n, MENSAGENS_PT, mensagemPT } = require('./helpers/env');
+const { makeDom, makeChromeStub, sleep, readExt, substituirI18n, MENSAGENS_PT, mensagemPT, contrast } = require('./helpers/env');
 
 // ---- Extração da lógica pura canônica (scripts/clarifica-puro.js) ----
 const MARCA_INICIO = '=== INÍCIO DA LÓGICA PURA DE AUDITORIA WCAG';
@@ -273,4 +273,43 @@ test('auditoria: tempo real — mutação externa atualiza o painel; Esc fecha; 
   document.dispatchEvent(eventoEsc);
   await sleep(10);
   assert.equal(document.getElementById('clarifica-painel-auditoria'), null, 'Esc fecha o painel (WCAG 2.1.1)');
+});
+
+test('auditoria: contraste do painel (v2.1.0) — fundo opaco e textos AAA provados por cálculo', async () => {
+  const { stub, document } = await setup();
+  botao(document, 'auditoria').click();
+  await sleep(30);
+  await resultadoDaAbertura(stub);
+  const painel = document.getElementById('clarifica-painel-auditoria');
+  assert.ok(painel, 'painel aberto para leitura dos estilos reais');
+  // jsdom normaliza hex para rgb() no cssText — converte de volta para hex
+  // para usar a função de contraste WCAG da suíte (helpers/env.js).
+  const paraHex = (cor) => {
+    const m = String(cor).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+    assert.ok(m, `cor legível: ${cor}`);
+    return { hex: '#' + [m[1], m[2], m[3]].map((v) => Number(v).toString(16).padStart(2, '0')).join(''), alfa: m[4] === undefined ? 1 : Number(m[4]) };
+  };
+  const fundo = paraHex(painel.style.backgroundColor || painel.style.background);
+  assert.equal(fundo.alfa, 1, 'fundo do painel OPACO (sem vazamento da página subjacente)');
+  const titulo = painel.querySelector('h2');
+  const resumo = painel.querySelector('[role="status"]');
+  const rodape = painel.querySelectorAll('p')[1];
+  const btnFechar = painel.querySelector('button');
+  for (const [nome, el] of [['título', titulo], ['lista/resumo', resumo], ['rodapé', rodape]]) {
+    const cor = paraHex(el.style.color || painel.style.color);
+    const razao = contrast(cor.hex, fundo.hex);
+    assert.ok(razao >= 7, `${nome}: ${cor.hex} sobre ${fundo.hex} = ${razao.toFixed(2)}:1 (AAA >= 7:1)`);
+  }
+  const corLista = paraHex(painel.style.color);
+  assert.ok(contrast(corLista.hex, fundo.hex) >= 7,
+    `texto da lista: ${contrast(corLista.hex, fundo.hex).toFixed(2)}:1 (AAA >= 7:1)`);
+  const fundoBotao = paraHex(btnFechar.style.backgroundColor || btnFechar.style.background);
+  const corBotao = paraHex(btnFechar.style.color);
+  assert.ok(contrast(corBotao.hex, fundoBotao.hex) >= 7,
+    `botão fechar: ${contrast(corBotao.hex, fundoBotao.hex).toFixed(2)}:1 (AAA >= 7:1)`);
+  const bordaBotao = paraHex(btnFechar.style.borderColor);
+  assert.ok(contrast(bordaBotao.hex, fundoBotao.hex) >= 3,
+    `borda do botão vs fundo do botão: ${contrast(bordaBotao.hex, fundoBotao.hex).toFixed(2)}:1 (WCAG 1.4.11 >= 3:1)`);
+  assert.ok(contrast(bordaBotao.hex, fundo.hex) >= 3,
+    `borda do botão vs fundo do painel: ${contrast(bordaBotao.hex, fundo.hex).toFixed(2)}:1 (WCAG 1.4.11 >= 3:1)`);
 });

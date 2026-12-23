@@ -19,7 +19,7 @@ const POPUP_JS = readExt('popup/popup.js');
 test('firefox: manifesto MV2 íntegro (event page, sem service worker)', () => {
   assert.equal(manifestFF.manifest_version, 2, 'MV2 — o Firefox usa event page, não service worker');
   assert.equal(manifestFF.name, 'Clarifica.ai');
-  assert.equal(manifestFF.version, '2.0.0', 'versão sincronizada com a release');
+  assert.equal(manifestFF.version, '2.1.0', 'versão sincronizada com a release');
   assert.deepEqual(manifestFF.background.scripts, ['background.js'], 'mesmo background, via event page');
   assert.equal(manifestFF.background.persistent, false, 'event page (não persistente)');
   assert.ok(!manifestFF.background.service_worker, 'sem service_worker no Firefox');
