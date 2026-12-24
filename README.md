@@ -1,5 +1,8 @@
 ﻿# 🧠 Clarifica.ai
 
+![clarifica-ai — acessibilidade web com IA 100% local / web accessibility with 100% local AI](docs/assets/clarifica-ai-banner.jpg)
+
+
 > Acessibilidade universal com Inteligência Artificial local: **perguntas e respostas sobre a página**, resumos em **português**, descrição de imagens, **legendas CC ao vivo**, transcrição de áudio, OCR, tradução EN→PT, leitura em voz alta, Modo Leitura Essencial, filtros para daltonismo, perfis neurodivergentes sincronizados (TEA, TDAH, Dislexia) e **painel de auditoria WCAG em tempo real** — direto no navegador, 100% offline.
 
 **Licença:** Apache-2.0 · **Versão:** 2.1.0 · **Manifest:** V3 (Chrome/Chromium) + MV2 (Firefox) · **Navegadores:** Chrome 116+, Edge, Brave e outros Chromium · Firefox 115+ (sem legendas ao vivo) · **IA:** Edge AI (local), sem envio de dados
@@ -23,11 +26,11 @@
 
 ---
 
-## 📖 Sobre o projeto
+## Sobre o projeto
 
 O Clarifica.ai é uma extensão de navegador que transforma qualquer página web em uma experiência mais clara, compreensível e inclusiva. Toda a inteligência roda no próprio dispositivo (Edge AI): os modelos de linguagem e de visão são baixados uma única vez, armazenados em cache do navegador e executados localmente, garantindo privacidade total — nenhum texto, imagem ou dado de navegação sai do computador do usuário. A extensão foi arquitetada para pessoas que utilizam leitores de tela (NVDA, JAWS), pessoas com daltonismo e qualquer pessoa que precise de menos ruído visual e cognitivo na web. Cada ação gera feedback imediato por meio de regiões `aria-live`, em conformidade com as diretrizes WCAG 2.1 e com a Lei Brasileira de Inclusão (Lei nº 13.146/2015).
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 - 📖 **Modo Leitura Essencial** — silencia navegação, rodapés e propagandas e move o foco ao conteúdo principal (`Ctrl+Shift+L`).
 - ✨ **Resumo com IA** — DistilBART quantizado em Web Worker dedicado (`Ctrl+Shift+R`).
@@ -49,13 +52,13 @@ O Clarifica.ai é uma extensão de navegador que transforma qualquer página web
 
 O que acontece em cada recurso, como acionar pelo popup e o que você ganha na prática: [`docs/FUNCIONALIDADES.md`](docs/FUNCIONALIDADES.md).
 
-## ⚙️ Requisitos
+## Requisitos
 
 - Navegador baseado em Chromium, versão **116 ou superior** (Chrome, Edge, Brave, Opera) — a v1.4.0 subiu o mínimo de 102 para 116 porque o `chrome.tabCapture.getMediaStreamId` no service worker exige Chrome 116+ (o documento offscreen existe desde o 109). **Firefox 115+** é suportado via Manifest V2 (`manifest.firefox.json`) com todas as funções, exceto as legendas ao vivo (a captura de aba não existe no Firefox — limitação declarada).
 - Cerca de **865 MB** de espaço livre para os modelos de IA, baixados uma única vez na primeira execução de cada recurso (~300 MB para resumo, ~250 MB para visão, ~115 MB para tradução, ~70 MB para perguntas e respostas, ~60 MB para OCR, ~45 MB para transcrição/legendas — a leitura em voz alta usa as vozes do sistema e não baixa nada). **A v2.1.0 não adiciona modelo nenhum**: daltonização compensatória, QA em português (cadeia modelo→modelo com o opus-mt já fixado) e contraste do painel são só código.
 - Conexão com a internet **apenas** no primeiro uso de cada modelo; depois, tudo funciona 100% offline.
 
-## 📥 Instalação
+## Instalação
 
 1. Clone o repositório (ou baixe o ZIP pelo botão **Code → Download ZIP**):
 
@@ -68,7 +71,7 @@ O que acontece em cada recurso, como acionar pelo popup e o que você ganha na p
 4. Clique em **Carregar sem compactação** e selecione a pasta `clarifica-ai`.
 5. (Opcional) Fixe o ícone da extensão na barra de ferramentas para acesso rápido.
 
-## 🕹️ Como usar
+## Como usar
 
 **Por teclado (recomendado para leitores de tela):**
 
@@ -83,7 +86,7 @@ O que acontece em cada recurso, como acionar pelo popup e o que você ganha na p
 
 O guia passo a passo de cada recurso, com o feedback esperado no leitor de tela: [`docs/FUNCIONALIDADES.md`](docs/FUNCIONALIDADES.md).
 
-## 🧪 Testes
+## Testes
 
 **229 testes: 204 unitários** (Node, runner nativo, incluindo inferência de IA real com os 6 modelos fixados) **e 25 E2E** (23 na suíte padrão + 2 opt-in de IA real) com a extensão carregada de verdade no Chromium pelo Playwright.
 
@@ -100,11 +103,11 @@ npm run test:e2e    # extensão no Chromium real via Playwright
 - **O que cada arquivo da suíte cobre:** [`docs/TESTES.md`](docs/TESTES.md) (pt-BR) · [`docs/TESTING.md`](docs/TESTING.md) (English)
 - **CI:** dois portões independentes a cada push e pull request — suíte unitária com IA real (Node 24, pesos cacheados por SHA) e E2E no Chromium real; execuções públicas na aba [**Actions**](https://github.com/eliezer-tavares/clarifica-ai/actions). Qualquer regressão quebra o build **antes** de chegar ao usuário.
 
-## 🔄 Versionamento dos modelos
+## Versionamento dos modelos
 
 A biblioteca de IA e cada modelo têm versão **fixada por commit (SHA)** no Hugging Face — nada flutua. O registry completo, o procedimento de upgrade passo a passo, os critérios de aceite e a política de rollback estão em [`clarifica-ai/VERSOES_MODELOS.md`](clarifica-ai/VERSOES_MODELOS.md). Um teste automatizado (`versoes-modelos.test.js`) confronta o registry com o código e quebra o CI em caso de divergência: mudanças de modelo são sempre deliberadas, testadas com inferência real e documentadas.
 
-## 🗺️ Versões
+## Versões
 
 | Versão | Foco | Entrega |
 |--------|------|---------|
@@ -120,11 +123,11 @@ O que foi planejado e entregue em cada versão, em detalhe: [`VERSOES.md`](VERSO
 
 Cada etapa mantém os princípios do projeto: execução local da IA, privacidade por padrão (Privacy by Design) e acessibilidade como requisito, não como acessório.
 
-## ⚠️ Limitações e recursos complementares
+## Limitações e recursos complementares
 
 As limitações mais relevantes: o QA tem melhor qualidade em páginas em **inglês** (modelo treinado em inglês — a v2.1.0 traduz a resposta para português, mas a extração continua sendo a do modelo em inglês); as matrizes de daltonização foram validadas matematicamente, ainda sem teste com usuários daltônicos; as legendas ao vivo são **aproximadas em tempo real** (atraso típico de 5 a 15 s) e plataformas com **DRM** produzem silêncio na captura; o **Firefox** não tem legendas ao vivo (APIs ausentes na plataforma); o OCR lê apenas **texto impresso**. A lista completa e honesta das limitações e as ferramentas complementares recomendadas (VLibras, NVDA, JAWS): [`docs/LIMITACOES.md`](docs/LIMITACOES.md).
 
-## 🤝 Contribuir e reportar problemas
+## Contribuir e reportar problemas
 
 Encontrou um bug, uma barreira de acessibilidade ou tem uma sugestão? Abra uma [issue](https://github.com/eliezer-tavares/clarifica-ai/issues) descrevendo a página visitada, o recurso utilizado (atalho ou botão do popup), o leitor de tela/navegador e o comportamento observado versus o esperado.
 
@@ -132,7 +135,7 @@ Pull requests são bem-vindos: o ambiente de desenvolvimento, as convenções e 
 
 As interações da comunidade — issues, pull requests e espaços oficiais do projeto — seguem o [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
-## 👤 Autoria e contexto acadêmico
+## Autoria e contexto acadêmico
 
 **Arquitetado por** Eliezer Tavares de Oliveira
 ✉️ contact@eliezertavaresdeoliveira.com
@@ -143,6 +146,6 @@ Eliezer Tavares de Oliveira é cego e usuário de leitores de tela — uma vivê
 
 **Camada acadêmica (v2.0.0):** o repositório inclui [`paper.md`](paper.md) (artigo técnico curto com bibliografia em `paper.bib`) e sua versão idêntica em português ([`paper.pt-BR.md`](paper.pt-BR.md)), além de [`CITATION.cff`](CITATION.cff) (Citation File Format 1.2.0) para citação máquina-legível e geração imediata de DOI via integração GitHub–Zenodo na publicação da release.
 
-## 📄 Licença
+## Licença
 
 Este projeto é distribuído sob a **Licença Apache 2.0**. Consulte o arquivo [`LICENSE`](LICENSE) para o texto completo em inglês, incluindo os termos de uso, reprodução e distribuição.

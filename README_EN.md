@@ -1,5 +1,8 @@
 ﻿# 🧠 Clarifica.ai
 
+![clarifica-ai — acessibilidade web com IA 100% local / web accessibility with 100% local AI](docs/assets/clarifica-ai-banner.jpg)
+
+
 > Universal accessibility with local Artificial Intelligence: **questions and answers about the page**, summaries in **Portuguese**, image description, **live CC captions**, audio transcription, OCR, EN→PT translation, read aloud, Essential Reading Mode, color blindness filters, synchronized neurodivergent profiles (ASD, ADHD, Dyslexia) and a **real-time WCAG audit panel** — right in the browser, 100% offline.
 
 **License:** Apache-2.0 · **Version:** 2.1.0 · **Manifest:** V3 (Chromium) + MV2 (Firefox) · **Browsers:** Chrome 116+, Edge, Brave and other Chromium browsers · Firefox 115+ (without live captions) · **AI:** Edge AI (local), no data leaves the device
@@ -23,11 +26,11 @@
 
 ---
 
-## 📖 About the project
+## About the project
 
 Clarifica.ai is a browser extension that turns any web page into a clearer, more understandable and more inclusive experience. All the intelligence runs on the user's own device (Edge AI): the language and vision models are downloaded once, stored in the browser cache and executed locally, guaranteeing full privacy — no text, image or browsing data ever leaves the user's computer. The extension was designed for people who use screen readers (NVDA, JAWS), people with color blindness and anyone who needs less visual and cognitive noise on the web. Every action produces immediate feedback through `aria-live` regions, in compliance with the WCAG 2.1 guidelines and with the Brazilian Inclusion Law (Law No. 13,146/2015). v1.4.0 extends the product to deaf users and to English speakers: **live CC captions generated on-device** over the page's videos and **bilingual content delivery** (original language or English).
 
-## ✨ Features
+## Features
 
 - 📖 **Essential Reading Mode** — silences navigation, footers and ads and moves focus to the main content (`Ctrl+Shift+L`).
 - ✨ **AI summarization** — quantized DistilBART in a dedicated Web Worker (`Ctrl+Shift+R`).
@@ -49,13 +52,13 @@ Clarifica.ai is a browser extension that turns any web page into a clearer, more
 
 What exactly happens in each feature, how to trigger it from the popup and what you get in practice: [`docs/FEATURES.md`](docs/FEATURES.md).
 
-## ⚙️ Requirements
+## Requirements
 
 - A Chromium-based browser, version **116 or higher** (Chrome, Edge, Brave, Opera) — v1.4.0 raised the minimum from 102 to 116 because `chrome.tabCapture.getMediaStreamId` in the service worker requires Chrome 116+ (the offscreen document exists since 109). **Firefox 115+** is supported via Manifest V2 (`manifest.firefox.json`) with every feature except live captions (tab capture does not exist on Firefox — declared limitation).
 - About **865 MB** of free disk space for the AI models, downloaded once on the first use of each feature (~300 MB for summarization, ~250 MB for vision, ~115 MB for translation, ~70 MB for Q&A, ~60 MB for OCR, ~45 MB for transcription/captions — read aloud uses the system voices and downloads nothing). **v2.1.0 adds no model at all**: compensatory daltonization, Portuguese QA (model-to-model chain with the already-pinned opus-mt) and panel contrast are code only.
 - An internet connection **only** on the first use of each model; afterwards everything works 100% offline.
 
-## 📥 Installation
+## Installation
 
 1. Clone the repository (or download the ZIP through **Code → Download ZIP**):
 
@@ -68,7 +71,7 @@ What exactly happens in each feature, how to trigger it from the popup and what 
 4. Click **Load unpacked** and select the `clarifica-ai` folder.
 5. (Optional) Pin the extension icon to the toolbar for quick access.
 
-## 🕹️ How to use
+## How to use
 
 **By keyboard (recommended for screen readers):**
 
@@ -83,7 +86,7 @@ What exactly happens in each feature, how to trigger it from the popup and what 
 
 The step-by-step guide for each feature, with the expected screen reader feedback: [`docs/FEATURES.md`](docs/FEATURES.md).
 
-## 🧪 Tests
+## Tests
 
 **229 tests: 204 unit** (Node, native runner, including real AI inference with the 6 pinned models) **and 25 E2E** (23 in the standard suite + 2 real-AI opt-ins) with the extension actually loaded in Chromium by Playwright.
 
@@ -100,11 +103,11 @@ npm run test:e2e    # extension on a real Chromium via Playwright
 - **What each suite file covers:** [`docs/TESTING.md`](docs/TESTING.md) (English) · [`docs/TESTES.md`](docs/TESTES.md) (pt-BR)
 - **CI:** two independent gates on every push and pull request — the unit suite with real AI (Node 24, weights cached by SHA) and E2E on a real Chromium; runs are public on the [**Actions**](https://github.com/eliezer-tavares/clarifica-ai/actions) tab. Any regression breaks the build **before** reaching the user.
 
-## 🔄 Model versioning
+## Model versioning
 
 The AI library and each model have a version **pinned by commit (SHA)** on Hugging Face — nothing floats. The complete registry, the step-by-step upgrade procedure, acceptance criteria and the rollback policy are in [`clarifica-ai/VERSOES_MODELOS.md`](clarifica-ai/VERSOES_MODELOS.md). An automated test (`versoes-modelos.test.js`) confronts the registry with the code and breaks the CI on any divergence: model changes are always deliberate, tested with real inference and documented.
 
-## 🗺️ Versions
+## Versions
 
 | Version | Focus | Delivered |
 |---------|-------|-----------|
@@ -120,11 +123,11 @@ What was planned and delivered in each version, in detail: [`VERSIONS.md`](VERSI
 
 Each step keeps the project's principles: local AI execution, privacy by default (Privacy by Design) and accessibility as a requirement, not an accessory.
 
-## ⚠️ Limitations and complementary tools
+## Limitations and complementary tools
 
 The most relevant limitations: Q&A works best on **English** pages (the model was trained on English — v2.1.0 translates the answer into Portuguese, but extraction is still the English model's); the daltonization matrices were validated mathematically, not yet tested with color-blind users; live captions are **near real-time** (typical 5–15 s delay) and **DRM** platforms produce silence in the capture; **Firefox** has no live captions (platform APIs are missing); the OCR reads only **printed text**. The complete, honest list of limitations and the recommended complementary tools (VLibras, NVDA, JAWS): [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
-## 🤝 Contributing and reporting issues
+## Contributing and reporting issues
 
 Found a bug, an accessibility barrier or have a suggestion? Open an [issue](https://github.com/eliezer-tavares/clarifica-ai/issues) describing the visited page, the feature used (shortcut or popup button), the screen reader/browser and the observed versus expected behavior.
 
@@ -132,7 +135,7 @@ Pull requests are welcome: the development environment, conventions and the full
 
 Community interactions — issues, pull requests and the project's official spaces — follow the [`CODE_OF_CONDUCT_EN.md`](CODE_OF_CONDUCT_EN.md).
 
-## 👤 Authorship and academic context
+## Authorship and academic context
 
 **Architected by** Eliezer Tavares de Oliveira
 ✉️ contact@eliezertavaresdeoliveira.com
@@ -143,6 +146,6 @@ Eliezer Tavares de Oliveira is blind and a screen reader user — lived experien
 
 **Academic layer (v2.0.0):** the repository includes [`paper.md`](paper.md) (a short technical paper with bibliography in `paper.bib`) and its identical Portuguese version ([`paper.pt-BR.md`](paper.pt-BR.md)), plus [`CITATION.cff`](CITATION.cff) (Citation File Format 1.2.0) for machine-readable citation and immediate DOI generation via the GitHub–Zenodo integration when the release is published.
 
-## 📄 License
+## License
 
 This project is distributed under the **Apache 2.0 License**. See the [`LICENSE`](LICENSE) file for the full English text, including terms of use, reproduction and distribution.
