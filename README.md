@@ -149,3 +149,18 @@ Eliezer Tavares de Oliveira é cego e usuário de leitores de tela — uma vivê
 ## Licença
 
 Este projeto é distribuído sob a **Licença Apache 2.0**. Consulte o arquivo [`LICENSE`](LICENSE) para o texto completo em inglês, incluindo os termos de uso, reprodução e distribuição.
+
+## Patrocínio
+
+Se este projeto ajuda você, considere apoiar o desenvolvimento:
+
+- GitHub Sponsors: https://github.com/sponsors/eliezer-tavares
+- Pix: pix@eliezertavaresdeoliveira.com
+
+
+## Sponsorship
+
+If this project helps you, consider supporting its development:
+
+- GitHub Sponsors: https://github.com/sponsors/eliezer-tavares
+- Pix: pix@eliezertavaresdeoliveira.com
