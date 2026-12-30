@@ -149,3 +149,18 @@ Eliezer Tavares de Oliveira is blind and a screen reader user — lived experien
 ## License
 
 This project is distributed under the **Apache 2.0 License**. See the [`LICENSE`](LICENSE) file for the full English text, including terms of use, reproduction and distribution.
+
+## Patrocínio
+
+Se este projeto ajuda você, considere apoiar o desenvolvimento:
+
+- GitHub Sponsors: https://github.com/sponsors/eliezer-tavares
+- Pix: pix@eliezertavaresdeoliveira.com
+
+
+## Sponsorship
+
+If this project helps you, consider supporting its development:
+
+- GitHub Sponsors: https://github.com/sponsors/eliezer-tavares
+- Pix: pix@eliezertavaresdeoliveira.com
